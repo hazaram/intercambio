@@ -353,12 +353,14 @@ function draw(p,d){
   const inner=`<g class="bd">${longH?`<g transform="translate(50 52) scale(1.25) translate(-50 -52)">${hairBack(p)}</g>`:''}${body}<g class="al">${aL}</g><g class="ar">${aR}</g><g class="hd">${H}</g></g>`;
   return `<svg class="ch" viewBox="0 0 100 140" style="--d:${d}s" aria-hidden="true"><ellipse cx="50" cy="136" rx="23" ry="3.6" fill="rgba(0,0,0,.28)"/>${p.kid?`<g transform="translate(50 136) scale(.76) translate(-50 -136)">${inner}</g>`:inner}</svg>`;
 }
-function cast(names){const u=[...new Set(names.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));const m={};let k=0;u.forEach(n=>{const p=PROF[pkey(n)];if(p)m[n]={t:p.t,p}});return [u.filter(n=>m[n]),m]}
+const ORDER=['fernando','adriana','josue','zimri','aram','yameli','levi'];
+const ord=n=>{const i=ORDER.indexOf(pkey(n));return i<0?99:i};
+function cast(names){const u=[...new Set(names.filter(Boolean))].sort((a,b)=>ord(a)-ord(b)||a.localeCompare(b,'es'));const m={};let k=0;u.forEach(n=>{const p=PROF[pkey(n)];if(p)m[n]={t:p.t,p}});return [u.filter(n=>m[n]),m]}
 const svgOf=(c,d)=>c&&c.p?draw({...c.p},d):'';
 let CAST={};
 function troupe(names){
   const [u,m]=cast(names);CAST=m;const tr=$('troupe');tr.textContent='';
-  u.forEach((n,i)=>{const d=document.createElement('div');d.className='pp';d.style.setProperty('--i',(i*.07)+'s');d.innerHTML=svgOf(m[n],(i*.13).toFixed(2));const sp=document.createElement('span');sp.textContent=n;d.appendChild(sp);tr.appendChild(d)});
+  u.forEach((n,i)=>{const d=document.createElement('div');d.className='pp';d.style.setProperty('--i',(i*.07)+'s');d.innerHTML=svgOf(m[n],(i*.13).toFixed(2));const sp=document.createElement('span');sp.textContent=n;d.appendChild(sp);tr.appendChild(d);if(i===3&&u.length>4){const br=document.createElement('i');br.style.cssText='flex-basis:100%;height:0';tr.appendChild(br)}});
 }
 
 function hero(g){
