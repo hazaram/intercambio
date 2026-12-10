@@ -213,7 +213,7 @@ function boom(big){
   burst(W/2,-20,80,Math.PI/2,1.6,6,110);
 }
 function reveal(name){
-  $('rvc').innerHTML=svgOf(CAST[name]||'santa',0);
+  $('rvc').innerHTML=svgOf(CAST[name],0);
   const n=$('rvn');n.textContent='';
   [...name].forEach((ch,i)=>{const sp=document.createElement('span');sp.textContent=ch;sp.style.animationDelay=(1.35+i*.06)+'s, '+(2.4+i*.03)+'s';n.appendChild(sp)});
   const rv=$('rv');rv.classList.remove('out');rv.hidden=false;document.body.classList.add('rvon');
@@ -267,19 +267,9 @@ const PROF={
   aram:{t:'elfo',c:['#2e9a5a','#d42a2a'],skin:SKM,hair:'chino',hc:'#221a15',glasses:'oscuro',beard:'recortada'},
   levi:{t:'galleta',skin:'#edc3a2',hair:'chino',hc:'#221a15',kid:1},
   josue:{t:'elfo',c:['#d42a2a','#2e9a5a'],skin:SKM,hair:'chino',hc:'#17120f',glasses:'browline'},
-  zimri:{t:'elfo',c:['#2f63b0','#f0c44c'],skin:SKM,hair:'chino',hc:'#221a15',glasses:'oscuro',beard:'ligera'},
+  zimri:{t:'elfo',c:['#2f63b0','#f0c44c'],skin:SKM,hair:'chino',hc:'#221a15',glasses:'oscuro'},
   fernando:{t:'santa',skin:SKM,hair:'corto',hc:'#2b2724',gray:1,glasses:'oscuro',beard:'bigote'},
   adriana:{t:'noela',skin:SKM,hair:'hombros',hc:'#1f1712'}
-};
-const DEF={
-  santa:{t:'santa',skin:SK,beard:'santa'},
-  noela:{t:'noela',skin:SK,hair:'chongo',hc:'#ecebf0',glasses:'redondo'},
-  elfo:{t:'elfo',skin:SK,hair:'chino',hc:'#7a4a2a',c:['#2e9a5a','#d42a2a']},
-  elfa:{t:'elfo',skin:SK,hair:'trenzas',hc:'#7a4a2a',c:['#2e9a5a','#d42a2a']},
-  reno:{t:'reno',animal:1},
-  nieve:{t:'nieve'},
-  galleta:{t:'galleta',cookie:1},
-  pinguino:{t:'pinguino'}
 };
 const pkey=n=>n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().split(/\s+/)[0];
 const o=(w=2.4)=>`stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -363,9 +353,8 @@ function draw(p,d){
   const inner=`<g class="bd">${longH?`<g transform="translate(50 52) scale(1.25) translate(-50 -52)">${hairBack(p)}</g>`:''}${body}<g class="al">${aL}</g><g class="ar">${aR}</g><g class="hd">${H}</g></g>`;
   return `<svg class="ch" viewBox="0 0 100 140" style="--d:${d}s" aria-hidden="true"><ellipse cx="50" cy="136" rx="23" ry="3.6" fill="rgba(0,0,0,.28)"/>${p.kid?`<g transform="translate(50 136) scale(.76) translate(-50 -136)">${inner}</g>`:inner}</svg>`;
 }
-const TYPES=['santa','elfo','reno','noela','nieve','elfa','galleta','pinguino'];
-function cast(names){const u=[...new Set(names.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));const m={};let k=0;u.forEach(n=>{const p=PROF[pkey(n)];m[n]=p?{t:p.t,p}:{t:TYPES[k++%TYPES.length]}});return [u,m]}
-const svgOf=(c,d)=>{c=typeof c==='string'?{t:c}:(c||{t:'santa'});return draw(c.p?{...c.p}:{...DEF[c.t]},d)};
+function cast(names){const u=[...new Set(names.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));const m={};let k=0;u.forEach(n=>{const p=PROF[pkey(n)];if(p)m[n]={t:p.t,p}});return [u.filter(n=>m[n]),m]}
+const svgOf=(c,d)=>c&&c.p?draw({...c.p},d):'';
 let CAST={};
 function troupe(names){
   const [u,m]=cast(names);CAST=m;const tr=$('troupe');tr.textContent='';
