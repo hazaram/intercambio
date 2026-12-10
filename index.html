@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intercambio navideño</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;color:#222;background:linear-gradient(160deg,#7a0f1f 0%,#2b1b3d 50%,#1f4d2b 100%);background-attachment:fixed}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:420px;margin:0 auto;padding:20px}
+h1{font-family:Georgia,serif;color:#fff;text-align:center;font-size:26px;margin:10px 0 18px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.card{background:rgba(255,255,255,.95);border-radius:16px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+textarea,input,select{width:100%;font-size:16px;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #bbb}
+button,a.b{display:block;text-align:center;text-decoration:none;width:100%;font-size:16px;padding:12px;margin:8px 0;border-radius:8px;background:#c0392b;color:#fff;border:0;font-weight:600}
+.e{color:#b00020;min-height:20px;margin:4px 0}
+.r{text-align:center;margin:18px 0 6px;font-size:17px}
+.nm{font-family:Georgia,serif;font-size:32px;font-weight:700;color:#c0392b;margin-top:6px}
+.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.bob{display:inline-block;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+small{color:#666}
+@media(prefers-reduced-motion:reduce){.pop,.bob{animation:none}}
+</style></head><body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+<h1><span class="bob">🎄</span> <span id="ttl">Intercambio navideño</span></h1>
+
+<div class="card" id="org">
+<p>Nombre de la familia o grupo (opcional):</p>
+<input id="fam" placeholder="Familia Pérez">
+<p>Una persona por línea: <b>Nombre, clave</b>. La clave es algo que solo esa persona sepa (mínimo 4 caracteres), por ejemplo los últimos 4 dígitos de su teléfono.</p>
+<textarea id="t" rows="8" placeholder="Ana Pérez, 4821&#10;Luis Gómez, 7305&#10;Marta Ruiz, 1190"></textarea>
+<p class="e" id="err"></p>
+<button id="go">Hacer sorteo y crear link</button>
+<div id="out" hidden>
+<p>Listo. Este es el link para todo el grupo. Tú no puedes ver quién le tocó a quién.</p>
+<textarea id="lk" rows="4" readonly></textarea>
+<button id="cp">Copiar link</button>
+<a class="b" id="wa" target="_blank">Compartir por WhatsApp</a>
+</div>
+</div>
+
+<div class="card" id="ply" hidden>
+<p>Elige tu nombre y escribe tu clave personal.</p>
+<select id="who"><option value="">Elige tu nombre</option></select>
+<input id="k" type="password" placeholder="Tu clave">
+<p class="e" id="perr"></p>
+<button id="see">Ver mi resultado</button>
+<div class="r" id="res"></div>
+<small>Cuando termines, cierra la página para que nadie más lo vea.</small>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const clean=s=>s.replace(/[.~#]/g,'').trim();
+const norm=k=>k.trim().toLowerCase();
+async function key(k,salt){
+  const m=await crypto.subtle.importKey('raw',enc.encode(k),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+
+const cv=$('fx'),cx=cv.getContext('2d');let W,H;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+rs();addEventListener('resize',rs);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const snow=Array.from({length:reduce?0:70},()=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,v:.4+Math.random()*1.2,d:Math.random()*6}));
+let conf=[];
+function loop(){
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle='rgba(255,255,255,.85)';
+  snow.forEach(s=>{s.y+=s.v;s.d+=.02;s.x+=Math.sin(s.d)*.5;if(s.y>H){s.y=-5;s.x=Math.random()*W}cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()});
+  conf.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.vy+=.12;cx.fillStyle=p.c;cx.fillRect(p.x,p.y,6,9)});
+  conf=conf.filter(p=>p.y<H+20);
+  requestAnimationFrame(loop);
+}
+loop();
+function boom(){
+  if(reduce)return;
+  const cs=['#e74c3c','#f1c40f','#2ecc71','#ffffff','#3498db'];
+  for(let i=0;i<90;i++)conf.push({x:W/2,y:H/3,vx:(Math.random()-.5)*11,vy:-Math.random()*10,c:cs[i%5]});
+}
+
+if(!window.crypto||!crypto.subtle){$('err').textContent='Abre esta página desde un link https para que funcione.'}
+
+addEventListener('hashchange',()=>location.reload());
+if(location.hash.length>1){
+  $('org').hidden=true;$('ply').hidden=false;
+  const raw=location.hash.slice(1).split('~');
+  const title=decodeURIComponent(raw[0]);
+  if(title){$('ttl').textContent=title;document.title=title}
+  const ps=raw.slice(1).map(e=>e.split('.'));
+  ps.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=decodeURIComponent(p[0]);$('who').appendChild(o)});
+  $('see').onclick=async()=>{
+    $('perr').textContent='';$('res').textContent='';$('res').className='r';
+    if($('who').value===''){$('perr').textContent='Elige tu nombre.';return}
+    const p=ps[$('who').value];
+    try{
+      const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(p[2])},await key(norm($('k').value),unb(p[1])),unb(p[3]));
+      const r=$('res');r.textContent='';
+      const a=document.createElement('div');a.textContent='🎁 Te toca regalarle a';
+      const b=document.createElement('div');b.className='nm';b.textContent=dec.decode(pt);
+      r.append(a,b);void r.offsetWidth;r.className='r pop';
+      boom();
+    }catch(e){$('perr').textContent='Clave incorrecta. Intenta de nuevo.'}
+  };
+}else{
+  $('go').onclick=async()=>{
+    $('err').textContent='';
+    const rows=$('t').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(',');return i<0?null:[clean(l.slice(0,i)),norm(l.slice(i+1))]});
+    if(rows.some(r=>!r||!r[0]||r[1].length<4)){$('err').textContent='Cada línea debe ser: Nombre, clave (mínimo 4 caracteres).';return}
+    if(rows.length<3){$('err').textContent='Escribe al menos 3 personas.';return}
+    if(new Set(rows.map(r=>r[0].toLowerCase())).size!==rows.length){$('err').textContent='Hay nombres repetidos. Agrega una inicial.';return}
+    $('go').textContent='Generando…';
+    const fam=clean($('fam').value);
+    const title=fam?'Intercambio navideño · '+fam:'Intercambio navideño';
+    const a=rows.slice();
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+    const parts=[];
+    for(let i=0;i<a.length;i++){
+      const [n,k]=a[i],to=a[(i+1)%a.length][0];
+      const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+      const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(k,salt),enc.encode(to)));
+      parts.push([encodeURIComponent(n),b64(salt),b64(iv),b64(ct)].join('.'));
+    }
+    parts.sort();
+    const link=location.origin+location.pathname+'#'+[encodeURIComponent(title)].concat(parts).join('~');
+    $('lk').value=link;
+    $('wa').href='https://wa.me/?text='+encodeURIComponent('🎁 '+title+': abre el link, elige tu nombre y escribe tu clave personal para ver a quién te toca:\n'+link);
+    $('out').hidden=false;$('go').textContent='Hacer otro sorteo';
+  };
+  $('cp').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('lk').value);$('cp').textContent='Copiado'}
+    catch(e){$('lk').select();document.execCommand('copy');$('cp').textContent='Copiado'}
+  };
+}
+</script></body></html>
