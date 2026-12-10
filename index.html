@@ -288,9 +288,64 @@ nieve:()=>shadow+`<g class="bd"><circle cx="50" cy="114" r="20" fill="#fff" stro
 galleta:()=>shadow+`<g class="bd"><path d="M42 106v24M58 106v24" stroke="#b8743b" stroke-width="10" stroke-linecap="round"/><path d="M37 127h10M53 127h10" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 1.5"/><path d="M32 112Q30 80 40 73L60 73Q70 80 68 112Z" fill="#b8743b"/><circle cx="50" cy="84" r="2.8" fill="#e3242b"/><circle cx="50" cy="94" r="2.8" fill="#2e8b57"/><circle cx="50" cy="104" r="2.8" fill="#e3242b"/>${arms('#b8743b','#b8743b')}<path d="M19 98q3 3 6 0M77 61q3 3 6 0" stroke="#fff" stroke-width="1.6" fill="none"/>
 <g class="hd"><circle cx="50" cy="52" r="18" fill="#b8743b"/><circle cx="44" cy="51" r="2.4" fill="#fff"/><circle cx="56" cy="51" r="2.4" fill="#fff"/><circle cx="44" cy="51" r="1.2" fill="#2b2b2b"/><circle cx="56" cy="51" r="1.2" fill="#2b2b2b"/><path d="M43 59q7 6 14 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M36 40q4-4 8 0M56 40q4-4 8 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M57 37l6-4 1 6zM57 37l4 5" fill="#e3242b"/></g></g>`
 };
+
+/* ---------- Personajes personalizados de la familia ---------- */
+const SKM='#e9bb98';
+const PROF={
+  yameli:{t:'reno',skin:SKM,hair:'largo',hc:'#17120f',shades:1},
+  aram:{t:'elfo',c:['#2e8b57','#c62832'],skin:SKM,hair:'chino',hc:'#221a15',glasses:'oscuro',beard:'recortada'},
+  levi:{t:'galleta',skin:'#edc3a2',hair:'chino',hc:'#221a15',kid:1},
+  josue:{t:'elfo',c:['#c62832','#2e8b57'],skin:SKM,hair:'chino',hc:'#17120f',glasses:'browline'},
+  zimri:{t:'elfo',c:['#2f5d9e','#e6c35c'],skin:SKM,hair:'chino',hc:'#221a15',glasses:'oscuro',beard:'ligera'},
+  fernando:{t:'santa',skin:SKM,hair:'corto',hc:'#2b2724',gray:1,glasses:'oscuro',beard:'bigote'},
+  adriana:{t:'noela',skin:SKM,hair:'hombros',hc:'#1f1712'}
+};
+const pkey=n=>n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim().split(/\s+/)[0];
+const circ=(a,c)=>a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+function hairBack(p){const c=p.hc;return({
+  largo:`<path d="M32 48Q31 31 50 30Q69 31 68 48L71 86Q61 92 50 88Q39 92 29 86Z" fill="${c}"/>`,
+  chino:circ([[36,40,6],[43,35,6.5],[50,33,6.5],[57,35,6.5],[64,40,6],[33,48,5],[67,48,5]],c),
+  hombros:circ([[38,37,8],[50,32,9],[62,37,8],[32,47,7],[68,47,7],[30,57,7],[70,57,7],[31,67,7],[69,67,7],[36,74,6],[64,74,6]],c),
+  corto:`<circle cx="50" cy="50" r="19" fill="${c}"/>`
+})[p.hair]||''}
+function hairFront(p){const c=p.hc;return({
+  largo:`<path d="M33 47Q34 33 50 33Q66 33 67 47Q63 43 59 47Q55 42 50 47Q45 42 41 47Q37 43 33 47Z" fill="${c}"/>`,
+  chino:circ([[39,38,4.5],[45,35.5,4.5],[51,35,4.5],[57,36,4.5],[62,39,4.2],[34,47,3.6],[66,47,3.6]],c),
+  hombros:circ([[40,37,5],[47,34.5,5],[54,34.5,5],[61,37,5],[34,45,4.5],[66,45,4.5]],c),
+  corto:`<path d="M34 45Q35 34 50 34Q65 34 66 45Q58 39.5 50 40Q42 39.5 34 45Z" fill="${c}"/><rect x="32.5" y="43" width="3.2" height="10" rx="1.6" fill="${p.gray?'#8d8884':c}"/><rect x="64.3" y="43" width="3.2" height="10" rx="1.6" fill="${p.gray?'#8d8884':c}"/>`+(p.gray?`<path d="M38 40q6-3 11-2M53 38q6 0 10 3M36 43q2-2 4-2" stroke="#c4c0bb" stroke-width="1.3" fill="none" stroke-linecap="round"/>`:'')
+})[p.hair]||''}
+function features(p){
+  const er=p.kid?2.7:2.3,bc=p.gray?'#4a4542':p.hc;
+  let f=`<circle cx="44" cy="52" r="${er}" fill="#2b2b2b"/><circle cx="56" cy="52" r="${er}" fill="#2b2b2b"/><circle cx="44.8" cy="51.2" r=".8" fill="#fff"/><circle cx="56.8" cy="51.2" r=".8" fill="#fff"/><circle cx="39.5" cy="58" r="3.2" fill="#ef9a90" opacity=".55"/><circle cx="60.5" cy="58" r="3.2" fill="#ef9a90" opacity=".55"/>`;
+  if(p.beard==='recortada')f+=`<path d="M33 53Q34 71 50 72Q66 71 67 53Q64 64 50 65Q36 64 33 53Z" fill="${bc}" opacity=".92"/>`;
+  if(p.beard==='ligera')f+=`<ellipse cx="50" cy="67.5" rx="3.6" ry="2.2" fill="${bc}" opacity=".75"/>`;
+  f+=`<path d="M45.5 ${p.beard?61.5:60}q4.5 3.6 9 0" stroke="#7a2e22" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  if(p.beard)f+=`<path d="M43.5 59Q47 55.6 50 57.4Q53 55.6 56.5 59Q50 58.2 43.5 59Z" fill="${bc}" opacity="${p.beard==='ligera'?.6:.95}"/>`;
+  if(p.glasses){f+=`<path d="M38.5 50.5L33 49M61.5 50.5L67 49M49.5 51h1" stroke="#1d1d1d" stroke-width="1.5" fill="none"/><rect x="38.5" y="47.5" width="11" height="8.6" rx="3" fill="rgba(255,255,255,.14)" stroke="#1d1d1d" stroke-width="1.8"/><rect x="50.5" y="47.5" width="11" height="8.6" rx="3" fill="rgba(255,255,255,.14)" stroke="#1d1d1d" stroke-width="1.8"/>`;
+    if(p.glasses==='browline')f+=`<path d="M39 47.6h10M51 47.6h10" stroke="#c9ccd1" stroke-width="2.2" stroke-linecap="round"/>`}
+  if(p.t==='reno')f+=`<circle cx="50" cy="56.6" r="2.7" fill="#e3242b"/><circle cx="49.2" cy="55.8" r=".8" fill="#ff9c9c"/>`;
+  return f}
+function personChar(p,d){
+  const sk=p.skin,t=p.t;let body='',behind='',hat='';
+  if(t==='santa'){body=legs('#b3202a','#1d1d1d')+torso('#c62832')+`<rect x="30" y="108" width="40" height="7" rx="3" fill="#fff"/><rect x="31" y="92" width="38" height="6" fill="#222"/><rect x="45" y="91" width="10" height="8" rx="1.5" fill="none" stroke="#e6c35c" stroke-width="2"/><path d="M50 73v35" stroke="#fff" stroke-width="5"/>`+arms('#c62832','#fff');
+    hat=`<path d="M33 42Q46 8 75 24L67 42Z" fill="#c62832"/><rect x="30" y="37" width="40" height="8" rx="4" fill="#fff"/><circle cx="76" cy="25" r="5" fill="#fff"/>`}
+  if(t==='noela'){body=legs(sk,'#7a1420')+`<path d="M29 122Q27 84 39 73L61 73Q73 84 71 122Z" fill="#c62832"/><path d="M38 84h24v30q-12 5-24 0z" fill="#fff"/><path d="M38 84q12 6 24 0" stroke="#e8b4b8" stroke-width="1.5" fill="none"/><rect x="28" y="118" width="44" height="6" rx="3" fill="#fff"/>`+arms('#c62832',sk);
+    hat=`<path d="M64 33l-8-4.5v9zM64 33l8-4.5v9z" fill="#c62832"/><circle cx="64" cy="33" r="2.2" fill="#a51d2b"/>`}
+  if(t==='elfo'){const [c,a]=p.c||['#2e8b57','#c62832'];body=legs(a,c,'#fff')+torso(c)+`<path d="M38 73l4 7 4-6 4 7 4-7 4 6 4-7z" fill="${a}"/><rect x="31" y="98" width="38" height="5" fill="#2a1d12"/><rect x="47" y="97" width="6" height="7" rx="1" fill="none" stroke="#e6c35c" stroke-width="1.6"/>`+arms(c,sk);
+    behind=`<path d="M34 50L21 42L35 60Z" fill="${sk}"/><path d="M66 50L79 42L65 60Z" fill="${sk}"/>`;
+    hat=`<path d="M33 42Q42 4 74 14Q88 22 87 40Q78 28 66 34L67 42Z" fill="${c}"/><rect x="31" y="37.5" width="38" height="7" rx="3.5" fill="${a}"/><circle cx="87" cy="42" r="4.2" fill="#e6c35c"/>`}
+  if(t==='reno'){body=legs('#6b4423','#3b2414')+torso('#8b5a2b')+`<ellipse cx="50" cy="97" rx="11" ry="13" fill="#c79a6b"/>`+arms('#8b5a2b',sk)+`<path d="M35 72h30v6H35z" fill="#c62832"/><path d="M58 76l4 14h-7z" fill="#c62832"/>`;
+    behind=`<path d="M40 37q-5-11-13-14M34 30q-6 0-9 4M40 37q-1-9 3-16M60 37q5-11 13-14M66 30q6 0 9 4M60 37q1-9-3-16" stroke="#7a4b26" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="45" rx="7" ry="3.6" fill="#8b5a2b" transform="rotate(-25 30 45)"/><ellipse cx="70" cy="45" rx="7" ry="3.6" fill="#8b5a2b" transform="rotate(25 70 45)"/>`;
+    if(p.shades)hat=`<path d="M38 37.5q-4 1-6 4M62 37.5q4 1 6 4M48.5 37h3" stroke="#5a3a12" stroke-width="1.4" fill="none"/><ellipse cx="43" cy="37" rx="6" ry="4" fill="rgba(214,140,40,.85)" stroke="#5a3a12" stroke-width="1.4"/><ellipse cx="57" cy="37" rx="6" ry="4" fill="rgba(214,140,40,.85)" stroke="#5a3a12" stroke-width="1.4"/><path d="M40 35.5l3-1M54 35.5l3-1" stroke="#fff3d6" stroke-width="1" opacity=".8" stroke-linecap="round"/>`}
+  if(t==='galleta'){body=`<path d="M42 106v24M58 106v24" stroke="#b8743b" stroke-width="10" stroke-linecap="round"/><path d="M37 127h10M53 127h10" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 1.5"/><path d="M32 112Q30 80 40 73L60 73Q70 80 68 112Z" fill="#b8743b"/><path d="M34 76q16 8 32 0" stroke="#fff" stroke-width="1.8" fill="none" stroke-dasharray="2.5 2"/><circle cx="50" cy="86" r="2.8" fill="#e3242b"/><circle cx="50" cy="95" r="2.8" fill="#2e8b57"/><circle cx="50" cy="104" r="2.8" fill="#e3242b"/>`+arms('#b8743b',sk)+`<path d="M18 96q4 3 8 0M76 64q4 3 8 0" stroke="#fff" stroke-width="1.6" fill="none"/>`}
+  const longH=p.hair==='largo';
+  const head=`<g transform="${p.kid?'translate(50 62) scale(1.2) translate(-50 -62)':''}">${behind}${longH?'':hairBack(p)}<circle cx="50" cy="52" r="17.5" fill="${sk}"/>${hairFront(p)}${features(p)}${hat}</g>`;
+  const inner=`<g class="bd">${longH?hairBack(p):''}${body}<g class="hd">${head}</g></g>`;
+  return `<svg class="ch" viewBox="0 0 100 140" style="--d:${d}s" aria-hidden="true">${shadow}${p.kid?`<g transform="translate(50 136) scale(.76) translate(-50 -136)">${inner}</g>`:inner}</svg>`;
+}
 const TYPES=['santa','elfo','reno','noela','nieve','elfa','galleta'];
-function cast(names){const u=[...new Set(names.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));const m={};u.forEach((n,i)=>m[n]=TYPES[i%TYPES.length]);return [u,m]}
-const svgOf=(t,d)=>`<svg class="ch" viewBox="0 0 100 140" style="--d:${d}s" aria-hidden="true">${(CH[t]||CH.santa)()}</svg>`;
+function cast(names){const u=[...new Set(names.filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));const m={};let k=0;u.forEach(n=>{const p=PROF[pkey(n)];m[n]=p?{t:p.t,p}:{t:TYPES[k++%TYPES.length]}});return [u,m]}
+const svgOf=(c,d)=>{c=typeof c==='string'?{t:c}:(c||{t:'santa'});return c.p?personChar(c.p,d):`<svg class="ch" viewBox="0 0 100 140" style="--d:${d}s" aria-hidden="true">${(CH[c.t]||CH.santa)()}</svg>`};
 let CAST={};
 function troupe(names){
   const [u,m]=cast(names);CAST=m;const tr=$('troupe');tr.textContent='';
