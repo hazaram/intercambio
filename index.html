@@ -24,6 +24,13 @@ background:
 .rule{display:flex;align-items:center;gap:10px;justify-content:center;margin:16px auto 0;color:var(--gold);font-size:12px}
 .rule:before,.rule:after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--gold))}
 .rule:after{transform:scaleX(-1)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:30px;border:1px solid rgba(201,169,97,.45);background:rgba(201,169,97,.1);color:#f1e6c8;font-size:13px;letter-spacing:.02em}
+.chip b{color:var(--gold2);font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .lbl{margin-top:16px}
+.rv-i{position:relative;margin-top:18px;color:#c3cad8;font-size:14px;letter-spacing:.04em;opacity:0;animation:up .5s 2.1s ease-out forwards}
+.rv-i b{color:var(--gold2)}
 .lead{color:#c3cad8;font-size:14px;line-height:1.5;margin:14px auto 0;max-width:340px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 18px}
 .step{background:rgba(255,255,255,.05);border:1px solid rgba(201,169,97,.25);border-radius:12px;padding:12px 8px;text-align:center;color:#e9ecf2;font-size:12px;line-height:1.35}
@@ -95,6 +102,7 @@ animation:letter .7s cubic-bezier(.2,1.3,.4,1) forwards,shine 3.5s 2.4s linear i
 <p class="eyebrow">Intercambio navideño <span id="yr"></span></p>
 <h1>Bienvenidos al intercambio <span id="pre">de la familia</span><span class="grp" id="grp"><span class="blank"></span></span></h1>
 <div class="rule">✦</div>
+<div class="chips" id="chips"></div>
 <p class="lead" id="lead">Organiza el sorteo en un minuto. Cada persona descubre a quién le regala con su clave personal; nadie más puede verlo.</p>
 <span id="ttl" hidden></span>
 </header>
@@ -109,6 +117,10 @@ animation:letter .7s cubic-bezier(.2,1.3,.4,1) forwards,shine 3.5s 2.4s linear i
 <h2>Organizar el sorteo</h2>
 <label class="lbl" for="fam">Familia o grupo</label>
 <input id="fam" placeholder="Pérez" maxlength="40">
+<div class="two">
+<div><label class="lbl" for="fe">Fecha del intercambio</label><input id="fe" type="date"></div>
+<div><label class="lbl" for="mo">Monto sugerido</label><input id="mo" inputmode="numeric" placeholder="$500" value="$500" maxlength="12"></div>
+</div>
 <label class="lbl" for="t">Participantes</label>
 <p class="hint">Una persona por línea: <b>Nombre, clave</b>. La clave es algo que solo esa persona sepa (mínimo 4 caracteres), por ejemplo los últimos 4 dígitos de su teléfono.</p>
 <textarea id="t" rows="7" placeholder="Ana Pérez, 4821&#10;Luis Gómez, 7305&#10;Marta Ruiz, 1190"></textarea>
@@ -139,7 +151,7 @@ animation:letter .7s cubic-bezier(.2,1.3,.4,1) forwards,shine 3.5s 2.4s linear i
 
 <div id="rv" hidden role="dialog" aria-live="assertive"><div class="rays"></div><div class="halo"></div>
 <div class="gift"><div class="glid"></div><div class="gbase"></div></div>
-<p class="rv-a">🎁 Te toca regalarle a</p><div class="rv-n" id="rvn"></div><div class="rv-l"></div>
+<p class="rv-a">🎁 Te toca regalarle a</p><div class="rv-n" id="rvn"></div><div class="rv-l"></div><p class="rv-i" id="rvi"></p>
 <button id="rvx">Listo, cerrar</button></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -187,6 +199,17 @@ function reveal(name){
 $('rvx').onclick=()=>{const rv=$('rv');rv.classList.add('out');document.body.classList.add('rvout');setTimeout(()=>{rv.hidden=true;document.body.classList.remove('rvon','rvout')},340)};
 
 $('yr').textContent=new Date().getFullYear();
+const fdate=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');if(!m)return '';const d=new Date(+m[1],m[2]-1,+m[3]);const t=d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1)};
+const fmoney=v=>{const n=String(v||'').replace(/[^\d]/g,'');return n?'$'+Number(n).toLocaleString('es-MX'):''};
+let INFO={fe:'',mo:''};
+function chips(){
+  const c=$('chips');c.textContent='';
+  const add=(ic,lb,val)=>{if(!val)return;const d=document.createElement('span');d.className='chip';d.append(ic+' '+lb+' ');const b=document.createElement('b');b.textContent=val;d.appendChild(b);c.appendChild(d)};
+  add('📅','',fdate(INFO.fe));add('🎁','Regalo sugerido',fmoney(INFO.mo));
+  const i=$('rvi');i.textContent='';
+  const bits=[];if(INFO.mo)bits.push(['Regalo sugerido ',fmoney(INFO.mo)]);if(INFO.fe)bits.push(['',fdate(INFO.fe)]);
+  bits.forEach((x,k)=>{if(k)i.append(' · ');const sp=document.createElement('span');sp.style.whiteSpace='nowrap';sp.append(x[0]);const b=document.createElement('b');b.textContent=x[1];sp.appendChild(b);i.appendChild(sp)});
+}
 function hero(g){
   g=(g||'').trim();
   if(!g){$('pre').textContent='de la familia';$('grp').innerHTML='<span class="blank"></span>';return}
@@ -201,7 +224,8 @@ addEventListener('hashchange',()=>location.reload());
 if(location.hash.length>1){
   $('org').hidden=true;$('ply').hidden=false;
   const raw=location.hash.slice(1).split('~');
-  const title=decodeURIComponent(raw[0]);
+  const meta=decodeURIComponent(raw[0]).split('\n'),title=meta[0];
+  INFO={fe:meta[1]||'',mo:meta[2]||''};chips();
   if(title){$('ttl').textContent=title;document.title=title}
   const g=title.split(' · ')[1]||'';hero(g);if(!g){$('pre').textContent='';$('grp').textContent=''}
   $('steps').hidden=true;$('lead').textContent='Elige tu nombre y escribe tu clave para descubrir a quién le regalas este año.';
@@ -222,6 +246,9 @@ if(location.hash.length>1){
   };
 }else{
   $('fam').oninput=()=>hero(clean($('fam').value));
+  $('fe').value=new Date().getFullYear()+'-12-24';
+  const upd=()=>{INFO={fe:$('fe').value,mo:fmoney($('mo').value)};chips()};
+  $('fe').oninput=upd;$('mo').oninput=upd;$('mo').onblur=()=>{$('mo').value=fmoney($('mo').value)};upd();
   $('go').onclick=async()=>{
     $('err').textContent='';
     const rows=$('t').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(',');return i<0?null:[clean(l.slice(0,i)),norm(l.slice(i+1))]});
@@ -241,9 +268,9 @@ if(location.hash.length>1){
       parts.push([encodeURIComponent(n),b64(salt),b64(iv),b64(ct)].join('.'));
     }
     parts.sort();
-    const link=location.origin+location.pathname+'#'+[encodeURIComponent(title)].concat(parts).join('~');
+    const link=location.origin+location.pathname+'#'+[encodeURIComponent([title,INFO.fe,INFO.mo.replace(/[^\d]/g,'')].join('\n').replace(/\n+$/,''))].concat(parts).join('~');
     $('lk').value=link;
-    $('wa').href='https://wa.me/?text='+encodeURIComponent('🎁 '+title+': abre el link, elige tu nombre y escribe tu clave personal para ver a quién te toca:\n'+link);
+    $('wa').href='https://wa.me/?text='+encodeURIComponent('🎁 '+title+(INFO.fe?'\n📅 '+fdate(INFO.fe):'')+(INFO.mo?'\n💰 Regalo sugerido: '+INFO.mo:'')+'\n\nAbre el link, elige tu nombre y escribe tu clave personal para ver a quién te toca:\n'+link);
     $('out').hidden=false;$('go').textContent='Hacer otro sorteo';
   };
   $('cp').onclick=async()=>{
